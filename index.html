@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rynek Pracy w Polsce 2026 — Analiza, statystyki i porady | Damian Kita</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f6f8fb; --bg2:#ffffff; --text:#1a2233; --muted:#5b6b82;
+  --accent:#1f6feb; --accent2:#0e9f6e; --warn:#d97706; --danger:#dc2626;
+  --card:#ffffff; --border:#e2e8f0; --shadow:0 2px 12px rgba(15,23,42,.08);
+  --chip:#eef2f7;
+}
+[data-theme="dark"]{
+  --bg:#0d1117; --bg2:#161b22; --text:#e6edf3; --muted:#8b98a9;
+  --accent:#58a6ff; --accent2:#3fb950; --warn:#d29922; --danger:#f85149;
+  --card:#161b22; --border:#2d333b; --shadow:0 2px 12px rgba(0,0,0,.4);
+  --chip:#21262d;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;transition:background .3s,color .3s}
+header{position:sticky;top:0;z-index:100;background:var(--bg2);border-bottom:1px solid var(--border);box-shadow:var(--shadow)}
+.nav{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:1rem;padding:.7rem 1rem;flex-wrap:wrap}
+.nav .logo{font-weight:800;font-size:1.05rem;color:var(--accent);white-space:nowrap}
+.nav .links{display:flex;gap:.2rem;flex-wrap:wrap;flex:1;justify-content:flex-end}
+.nav a{color:var(--muted);text-decoration:none;font-size:.82rem;padding:.35rem .6rem;border-radius:8px;white-space:nowrap}
+.nav a:hover{background:var(--chip);color:var(--text)}
+#themeBtn{border:1px solid var(--border);background:var(--chip);color:var(--text);border-radius:8px;padding:.35rem .7rem;cursor:pointer;font-size:1rem}
+.hero{max-width:1200px;margin:0 auto;padding:3rem 1rem 2rem;text-align:center}
+.hero h1{font-size:clamp(1.6rem,4vw,2.6rem);line-height:1.25}
+.hero p{color:var(--muted);max-width:760px;margin:1rem auto 0}
+.hero .badge{display:inline-block;background:var(--chip);border:1px solid var(--border);color:var(--muted);font-size:.78rem;padding:.25rem .8rem;border-radius:999px;margin-bottom:1rem}
+.wrap{max-width:1200px;margin:0 auto;padding:1rem}
+section{margin:2.5rem 0}
+h2{font-size:1.45rem;margin-bottom:.4rem;border-left:4px solid var(--accent);padding-left:.7rem}
+.sub{color:var(--muted);font-size:.9rem;margin-bottom:1.2rem;padding-left:.95rem}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.2rem;box-shadow:var(--shadow)}
+.stat .num{font-size:2rem;font-weight:800;color:var(--accent)}
+.stat .lbl{color:var(--muted);font-size:.83rem;margin-top:.2rem}
+.stat .src{font-size:.72rem;color:var(--muted);margin-top:.5rem;border-top:1px dashed var(--border);padding-top:.4rem}
+.note{background:rgba(217,119,6,.1);border:1px solid var(--warn);border-radius:12px;padding:1rem 1.2rem;font-size:.9rem;margin:1rem 0}
+.note b{color:var(--warn)}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.2rem;box-shadow:var(--shadow);margin-bottom:1rem}
+.chart-card h3{font-size:1rem;margin-bottom:.8rem}
+.chart-box{position:relative;height:340px}
+select,input[type=text]{background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem;font-size:.9rem}
+.controls{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
+.btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:.5rem 1rem;cursor:pointer;font-size:.88rem}
+.btn:hover{opacity:.9}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{padding:.55rem .6rem;text-align:left;border-bottom:1px solid var(--border)}
+th{background:var(--chip);font-size:.78rem;text-transform:uppercase;letter-spacing:.03em}
+tr:hover td{background:var(--chip)}
+.accordion details{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:.7rem;overflow:hidden}
+.accordion summary{cursor:pointer;padding:.9rem 1.1rem;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.accordion summary::after{content:'+';font-size:1.2rem;color:var(--accent)}
+.accordion details[open] summary::after{content:'–'}
+.accordion .body{padding:0 1.1rem 1.1rem;color:var(--text);font-size:.9rem}
+.accordion .body ul{margin:.4rem 0 .4rem 1.2rem}
+.accordion .body li{margin-bottom:.35rem}
+.tag{display:inline-block;background:var(--chip);border:1px solid var(--border);border-radius:999px;padding:.15rem .6rem;font-size:.75rem;color:var(--muted);margin:.15rem .15rem 0 0}
+footer{border-top:1px solid var(--border);margin-top:3rem;padding:2rem 1rem;text-align:center;color:var(--muted);font-size:.85rem}
+footer a{color:var(--accent);text-decoration:none}
+.chip-good{color:var(--accent2);font-weight:700}
+.chip-bad{color:var(--danger);font-weight:700}
+@media(max-width:640px){
+  .chart-box{height:300px}
+  .nav .links{display:none}
+  th,td{padding:.45rem .35rem;font-size:.78rem}
+  .hero{padding:2rem 1rem 1rem}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">📊 RynekPracy.analiza</div>
+    <div class="links">
+      <a href="#statystyki">Statystyki</a>
+      <a href="#porownanie">Porównania</a>
+      <a href="#demografia">Demografia</a>
+      <a href="#zawody">Zawody</a>
+      <a href="#scenariusze">Scenariusze</a>
+      <a href="#porady">Porady</a>
+      <a href="#wsparcie">Wsparcie</a>
+      <a href="#zrodla">Źródła</a>
+    </div>
+    <button id="themeBtn" title="Przełącz tryb ciemny">🌙</button>
+  </div>
+</header>
+
+<div class="hero">
+  <span class="badge">Dane zaktualizowane: grudzień 2026 · GUS · Eurostat · MRPiPS · MEN</span>
+  <h1>Analiza rynku pracy w Polsce — statystyki, scenariusze i praktyczne porady</h1>
+  <p>Strona analityczno-edukacyjna dla osób pracujących, wchodzących na rynek pracy i poszukujących zatrudnienia. Korzystam wyłącznie z oficjalnych i wiarygodnych źródeł. Tam, gdzie danych brakuje — informuję o tym wprost, zamiast zgadywać.</p>
+</div>
+
+<div class="wrap">
+
+<!-- ============ STATYSTYKI ============ -->
+<section id="statystyki">
+  <h2>Najważniejsze statystyki</h2>
+  <p class="sub">Stan na październik / listopad 2026 wg publikacji GUS, MRPiPS i Eurostatu</p>
+  <div class="grid">
+    <div class="card stat"><div class="num">5,8%</div><div class="lbl">Stopa bezrobocia rejestrowanego (październik 2026, GUS) — bez zmian m/m, +0,2 pkt. proc. r/r</div><div class="src">GUS, komunikat z 25.11.2026</div></div>
+    <div class="card stat"><div class="num">905,3 tys.</div><div class="lbl">Zarejestrowanych bezrobotnych w urzędach pracy (koniec października 2026)</div><div class="src">GUS, 25.11.2026</div></div>
+    <div class="card stat"><div class="num">~3,4–3,6%</div><div class="lbl">Stopa bezrobocia wg definicji ILO (Eurostat, 2026) — Polska wśród najniższych w UE</div><div class="src">Eurostat / destatis, XI 2026</div></div>
+    <div class="card stat"><div class="num">9 266,48 zł</div><div class="lbl">Przeciętne miesięczne wynagrodzenie brutto w sektorze przedsiębiorstw (wrzesień 2026, +5,9% r/r)</div><div class="src">GUS, 20.10.2026</div></div>
+    <div class="card stat"><div class="num">7 550,32 zł</div><div class="lbl">Mediana wynagrodzeń w gospodarce narodowej (maj 2026) — „typowa" pensja, czyli mniej od średniej</div><div class="src">GUS, publikacja XI 2026</div></div>
+    <div class="card stat"><div class="num">4 806 zł</div><div class="lbl">Płaca minimalna w 2026 r. (od 1.01.2027: 4 950 zł brutto; stawka godzinowa 32,30 zł)</div><div class="src">Rozporządzenie RM / media, XI 2026</div></div>
+    <div class="card stat"><div class="num">48,6 tys.</div><div class="lbl">Ofert pracy zgłoszonych do urzędów pracy na koniec października 2026 (wobec 38,8 tys. rok wcześniej)</div><div class="src">GUS via KIG, XI 2026</div></div>
+    <div class="card stat"><div class="num">58,7%</div><div class="lbl">Współczynnik aktywności zawodowej, populacja 15–89 lat (I kwartał 2026)</div><div class="src">GUS, BAEL, 26.05.2026</div></div>
+  </div>
+  <div class="note"><b>Uwaga o porównywaniu:</b> stopa bezrobocia <b>rejestrowanego</b> (GUS/MRPiPS, ~5,8%) i stopa wg metodologii <b>ILO/Eurostat</b> (~3,4–3,6%) to <b>inne wskaźniki</b> — mierzą co innego i nie należy ich zestawiać bezpośrednio. Rejestrowana obejmuje osoby zapisane w urzędach pracy; ILO — osoby bez pracy, aktywnie jej szukające i gotowe do podjęcia.</div>
+</section>
+
+<!-- ============ POROWNANIE ============ -->
+<section id="porownanie">
+  <h2>Porównania i trendy</h2>
+  <p class="sub">Interaktywne wykresy — wybierz dane i kraje do porównania</p>
+
+  <div class="chart-card">
+    <h3>1. Bezrobocie w UE (luty 2026, wg metodologii ILO/Eurostat, sezonowo wyrównane)</h3>
+    <div class="controls">
+      <label style="font-size:.85rem">Wybierz kraj A: <select id="selA"></select></label>
+      <label style="font-size:.85rem">Kraj B: <select id="selB"></select></label>
+      <label style="font-size:.85rem">Kraj C: <select id="selC"></select></label>
+      <button class="btn" id="btnAll">Pokaż wszystkie</button>
+    </div>
+    <div class="chart-box"><canvas id="euChart"></canvas></div>
+    <p style="font-size:.75rem;color:var(--muted);margin-top:.6rem">Źródło: Eurostat (euro indicators, luty 2026), za KSH. Unia = 5,9%, strefa euro = 6,2%. Polska (3,2%) w gronie najniższych w UE obok Bułgarii i Czech.</p>
+  </div>
+
+  <div class="grid">
+    <div class="chart-card">
+      <h3>2. Bezrobocie rejestrowane w Polsce — wybrane miesiące</h3>
+      <div class="chart-box" style="height:280px"><canvas id="plChart"></canvas></div>
+      <p style="font-size:.75rem;color:var(--muted);margin-top:.6rem">Źródła: GUS (II 2026: 6,1%; X 2025: 5,6% wyliczone z r/r +0,2 pkt. proc.; IX i X 2026: 5,8%). Uwaga: to <b>nie jest pełny szereg miesięczny</b> — pokazuję tylko zweryfikowane punkty. Pełne szeregi: stat.gov.pl → Rynek pracy.</p>
+    </div>
+    <div class="chart-card">
+      <h3>3. Wynagrodzenia: średnia vs mediana</h3>
+      <div class="chart-box" style="height:280px"><canvas id="wageChart"></canvas></div>
+      <p style="font-size:.75rem;color:var(--muted);margin-top:.6rem">Mediana (7 550 zł, maj 2026, GUS) to pensja „pośrodku" — połowa Polaków zarabia mniej. Średnia (9 266 zł, wrzesień 2026, sektor przedsiębiorstw) jest zawyżana przez bardzo wysokie zarobki. Różnica: ok. 1 700 zł.</p>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3>4. Zestawienie wskaźników — Polska vs UE (zaznacz wiersze do porównania)</h3>
+    <div style="overflow-x:auto">
+    <table id="cmpTable">
+      <thead><tr><th>Wskaźnik</th><th>Polska</th><th>UE-27</th><th>Strefa euro</th><th>Okres</th><th>Porównaj</th></tr></thead>
+      <tbody>
+        <tr><td>Bezrobocie (ILO, sezonowo wyrównane)</td><td class="chip-good">3,2%</td><td>5,9%</td><td>6,2%</td><td>luty 2026</td><td><input type="checkbox" checked></td></tr>
+        <tr><td>Bezrobocie młodocianych 15–24 (ILO)</td><td>12,5%→11,6%</td><td>~15%</td><td>~15%</td><td>I–II 2026</td><td><input type="checkbox"></td></tr>
+        <tr><td>Nowe oferty pracy w urzędach (październik)</td><td>34,9 tys.</td><td>—</td><td>—</td><td>X 2026</td><td><input type="checkbox"></td></tr>
+        <tr><td>Oferty pracy w urzędach (stan końca miesiąca)</td><td>48,6 tys. (vs 38,8 tys. rok temu)</td><td>—</td><td>—</td><td>X 2026</td><td><input type="checkbox"></td></tr>
+        <tr><td>Bezrobotni zarejestrowani</td><td>905,3 tys. (vs 867 tys. rok temu)</td><td>—</td><td>—</td><td>X 2026</td><td><input type="checkbox"></td></tr>
+        <tr><td>Przeciętne zatrudnienie w przedsiębiorstwach</td><td>–1,0% r/r (I–IX 2026)</td><td>—</td><td>—</td><td>I–IX 2026</td><td><input type="checkbox"></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="chart-box" style="height:260px;margin-top:1rem"><canvas id="cmpChart"></canvas></div>
+    <p style="font-size:.78rem;color:var(--muted);margin-top:.4rem">Symbol „—" = brak porównywalnych danych w zebranych źródłach. Nie uzupełniam ich szacunkami.</p>
+  </div>
+</section>
+
+<!-- ============ DEMOGRAFIA ============ -->
+<section id="demografia">
+  <h2>Demografia a rynek pracy</h2>
+  <p class="sub">Kontekst strukturalny — dlaczego rynek pracy wygląda tak, jak wygląda</p>
+  <div class="grid">
+    <div class="card"><b>~14,7 mln pracujących</b><p style="font-size:.87rem;color:var(--muted)">Szacowana liczba pracujących w Polsce (październik 2026, wyliczenia KIG na podstawie danych GUS), ok. +83 tys. (+0,6%) r/r.</p></div>
+    <div class="card"><b>~15,6 mln aktywnych zawodowo</b><p style="font-size:.87rem;color:var(--muted)">Aktywni zawodowo to pracujący + zarejestrowani bezrobotni. Wzrost r/r ok. +121 tys. (+0,8%).</p></div>
+    <div class="card"><b>Starzenie społeczeństwa</b><p style="font-size:.87rem;color:var(--muted)">Trwały spadek liczby osób w wieku produkcyjnym i wzrost liczby emerytów zawęża podaż pracy — to jedna z przyczyn niskiego bezrobocia i rosnącego zapotrzebowania na pracowników (w tym cudzoziemców; wg GUS w marcu 2026 pracę w Polsce wykonywało blisko 1 mln cudzoziemców — szczegóły: stat.gov.pl).</p></div>
+    <div class="card"><b>Aktywność zawodowa 58,7%</b><p style="font-size:.87rem;color:var(--muted)">Współczynnik aktywności (15–89 lat) w I kw. 2026 wg BAEL (GUS). Osoby „bierne" to potencjalna rezerwa rynku pracy.</p></div>
+  </div>
+  <div class="note"><b>Brak danych:</b> nie mam na tej stronie aktualnych, zweryfikowanych szeregów demograficznych GUS według grup wieku (np. współczynnik obciążenia demograficznego na 2026 r.). Zamiast podawać niepewne liczby — odsyłam do Banku Danych Lokalnych GUS (bdl.stat.gov.pl).</div>
+</section>
+
+<!-- ============ ZAWODY ============ -->
+<section id="zawody">
+  <h2>Najbardziej poszukiwane zawody i trendy w ofertach</h2>
+  <p class="sub">Prognoza MEN na 2026 r. oraz obserwacje portali i urzędów pracy</p>
+  <div class="card">
+    <b>34 zawody o szczególnym znaczeniu dla rozwoju państwa (prognoza krajowa MEN 2026)</b> — m.in.:
+    <div style="margin-top:.5rem">
+      <span class="tag">elektryk / elektryk</span><span class="tag">elektromechanik</span><span class="tag">mechatronik</span><span class="tag">automatyk</span><span class="tag">technik robotyk</span><span class="tag">spawacz (technik spawalnictwa)</span><span class="tag">operator obrabiarek skrawających</span><span class="tag">cieśla</span><span class="tag">dekarz</span><span class="tag">betoniarz-zbrojarz</span><span class="tag">monter konstrukcji budowlanych</span><span class="tag">kierowca-mechanik</span><span class="tag">technik energetyk / elektroenergetyk</span><span class="tag">technik budowy dróg</span><span class="tag">operator maszyn drogowych</span><span class="tag">opiekun w DPS</span><span class="tag">technik gospodarki nieruchomościami (nowość 2026)</span><span class="tag">technik transportu kolejowego</span>
+    </div>
+    <p style="font-size:.8rem;color:var(--muted);margin-top:.7rem">Źródło: Ministerstwo Edukacji Narodowej, prognoza zapotrzebowania na krajowym i wojewódzkim rynku pracy 2026 (gov.pl). Dominują zawody techniczne, budowlane, energetyczne i opiekuńcze — sektory z największymi niedoborami kadrowymi.</p>
+  </div>
+  <div class="grid" style="margin-top:1rem">
+    <div class="card"><span class="chip-bad">Ryzyko</span><p style="font-size:.87rem;margin-top:.4rem">Rynek pracy hamuje: w I–IX 2026 zatrudnienie w sektorze przedsiębiorstw spadło o 1,0% r/r, a liczba bezrobotnych rośnie (+38 tys. r/r w październiku). O pracę biurową konkurują setki kandydatów (wg portali ~157 os./ofertę), a średni czas poszukiwania pracy to ponad 9 miesięcy (dane portali pracy, nie GUS).</p></div>
+    <div class="card"><span class="chip-good">Szansa</span><p style="font-size:.87rem;margin-top:.4rem">Ofert w urzędach pracy przybywa (48,6 tys. na koniec X 2026 vs 38,8 tys. rok temu). Rekordowe zapotrzebowanie na specjalistów IT z kompetencjami AI — „AI" pojawia się w rekordowej liczbie ogłoszeń (obserwacje portali, VIII 2026). Zawody deficytowe (MEN) dają realne perspektywy zatrudnienia.</p></div>
+    <div class="card"><b>Gdzie szukać ofert</b><p style="font-size:.87rem;margin-top:.4rem"><a href="https://www.praca.gov.pl" style="color:var(--accent)">praca.gov.pl</a> (oficjalny portal, oferty z urzędów pracy — ok. 48,6 tys. ofert w X 2026), LinkedIn, pracuj.pl, nofluffjobs.com, justjoin.it, OLX Praca, EURES (praca w UE). Konkretne oferty zmieniają się codziennie — strona podaje portale, nie przykładowe ogłoszenia.</p></div>
+  </div>
+</section>
+
+<!-- ============ SCENARIUSZE ============ -->
+<section id="scenariusze">
+  <h2>Scenariusze rozwoju sytuacji</h2>
+  <p class="sub">Trzy warianty na najbliższe miesiące — scenariusze ilustracyjne na bazie danych GUS i prognozy KIG (XI 2026)</p>
+  <div class="grid">
+    <div class="card" style="border-top:4px solid var(--accent2)">
+      <b class="chip-good">Optymistyczny</b>
+      <ul style="font-size:.87rem;margin:.6rem 0 0 1.2rem">
+        <li>Gospodarka utrzymuje tempo wzrostu ~4% PKB (II kw. 2026: 4,1% r/r wg GUS).</li>
+        <li>Popyt na pracowników sezonowych wiosną 2027 obniża bezrobocie poniżej 5,5%.</li>
+        <li>Oferty pracy w urzędach rosną dalej (kontynuacja trendu +26% r/r z X 2026).</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:4px solid var(--warn)">
+      <b style="color:var(--warn)">Bazowy (najbardziej prawdopodobny wg KIG)</b>
+      <ul style="font-size:.87rem;margin:.6rem 0 0 1.2rem">
+        <li>Grudzień 2026: stopa ~6,0%, ~940 tys. zarejestrowanych bezrobotnych.</li>
+        <li>Luty 2027 (lokalne maksimum sezonowe): ~6,4%, nieznacznie ponad 1 mln zarejestrowanych.</li>
+        <li>Sezonowa poprawa wiosną 2027; rynek pozostaje względnie stabilny.</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:4px solid var(--danger)">
+      <b class="chip-bad">Pesymistyczny</b>
+      <ul style="font-size:.87rem;margin:.6rem 0 0 1.2rem">
+        <li>Spadek produkcji budowlanej (–4,7% r/r I–IX 2026, GUS) rozlewa się na inne sektory.</li>
+        <li>Procesy AI automatyzują prace biurowe — konkurencja o oferty rośnie.</li>
+        <li>Bezrobocie rejestrowane wyraźnie przekracza 6,5% w I poł. 2027; dłuższy okres poszukiwania pracy.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note"><b>Zastrzeżenie:</b> scenariusze bazowy i optymistyczny opierają się na opublikowanej prognozie KIG (listopad 2026); pesymistyczny to konstrukcja edukacyjna oparta na istniejących słabych punktach danych (budownictwo, spadek zatrudnienia w przedsiębiorstwach). Żaden scenariusz nie jest gwarancją.</div>
+</section>
+
+<!-- ============ PORADY ============ -->
+<section id="porady">
+  <h2>Porady: szukanie pracy, CV, list motywacyjny, portfolio</h2>
+  <p class="sub">Praktyczny przewodnik dla każdej grupy wiekowej</p>
+  <div class="accordion">
+    <details open>
+      <summary>🎯 Skuteczne szukanie pracy</summary>
+      <div class="body"><ul>
+        <li><b>Kanały:</b> praca.gov.pl (bezpłatne, oficjalne), LinkedIn, portale branżowe (np. nofluffjobs dla IT), bezpośrednio na stronach firm, targi pracy, urzędy pracy (pośrednictwo i poradnictwo zawodowe są bezpłatne).</li>
+        <li><b>Regularność:</b> nowe oferty pojawiają się codziennie — ustaw alerty, aplikuj w ciągu 24–48 h od publikacji.</li>
+        <li><b>Networking:</b> wg portali duża część ofert nie jest publikowana — informuj znajomych, że szukasz pracy; dołącz do grup branżowych.</li>
+        <li><b>Dopasowanie:</b> dostosuj CV do każdej oferty — systemy ATS filtrują po słowach kluczowych z ogłoszenia.</li>
+        <li><b>EURES</b> — oficjalny portal mobilności zawodowej UE, jeśli rozważasz pracę za granicą.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>📄 CV (życiorys zawodowy)</summary>
+      <div class="body"><ul>
+        <li><b>1–2 strony</b> (Polska) / 1 strona (kraje anglosaskie). Czytelna czcionka, odwrócona chronologia (od najnowszej pracy).</li>
+        <li><b>Sekcje:</b> dane kontaktowe (e-mail profesjonalny, telefon, LinkedIn), doświadczenie (firma, stanowisko, daty, 2–4 punkty osiągnięć z liczbami, np. „zwiększyłem sprzedaż o 20%"), wykształcenie, umiejętności (twarde + języki z poziomami), opcjonalnie zgody (RODO).</li>
+        <li><b>Mierzalne efekty</b> zamiast obowiązków — „obsługiwałem klientów" → „obsługiwałem 50+ zgłoszeń dziennie z oceną 4,9/5".</li>
+        <li><b>ATS:</b> unikaj tabel, grafik i nagłówków w nagłówkach/stronicach; używaj standardowych nazw sekcji.</li>
+        <li><b>Luka w CV:</b> nie ukrywaj — krótko wyjaśnij (opieka, zdrowie, rozwój) i pokaż, co robiłeś w tym czasie (kursy, wolontariat).</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>✉️ List motywacyjny</summary>
+      <div class="body"><ul>
+        <li><b>Struktura:</b> nagłówek (dane + firmy), zwrot do konkretnej osoby (znajdź rekrutera na LinkedIn), 3 akapity: (1) dlaczego ta firma, (2) dlaczego Ty — 2–3 dowody z doświadczenia pod kątem wymagań z ogłoszenia, (3) zakończenie i wezwanie do działania.</li>
+        <li><b>Maks. 1 strona A4</b>, ton profesjonalny, ale ludzki; zero błędów (przeczytaj na głos, daj komuś sprawdzić).</li>
+        <li><b>Nie kopiuj szablonów 1:1</b> — rekruterzy widzą setki identycznych listów. Konkret zawsze wygrywa z ogólnikiem.</li>
+        <li><b>Coraz częściej list nie jest wymagany</b> — jeśli ogłoszenie go nie prosi, energię włóż w dopasowanie CV i portfolio.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>🗂️ Portfolio (nie tylko dla IT i kreatywców)</summary>
+      <div class="body"><ul>
+        <li><b>Formy:</b> strona internetowa (np. darmowe GitHub Pages), profil LinkedIn z sekcją projektów, PDF z case studies, konto na Behance/Dribbble (grafika), GitHub (programiści).</li>
+        <li><b>3–5 najlepszych projektów</b> — lepiej mniej, ale opisanych: kontekst → zadanie → działanie → efekt (z liczbami).</li>
+        <li><b>Dowody spoza pracy:</b> projekty własne, wolontariat, zadania testowe — szczególnie ważne przy pierwszej pracy lub zmianie branży.</li>
+        <li><b>Link do portfolio umieść w CV</b> i stopce maila; upewnij się, że strona działa na telefonie.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>👥 Wskazówki dla grup wiekowych</summary>
+      <div class="body"><ul>
+        <li><b>Uczniowie i studenci:</b> praktyki, staże urzędowe (PUP), programy MEN/PARP, europejskie programy mobilności (Eurodesk) — pierwsze doświadczenie jest najcenniejszym punktem CV.</li>
+        <li><b>Osoby 50+:</b> urzędy pracy prowadzą programy aktywizacji seniorów; KFS preferuje szkolenia dla osób 50+; warto podkreślać doświadczenie i stabilność, aktualizować kompetencje cyfrowe.</li>
+        <li><b>Osoby powracające po przerwie</b> (np. rodzicielskiej): programy aktywizacji w PUP, kursy i szkolenia z KFS, formy elastycznego zatrudnienia.</li>
+        <li><b>Osoby z niepełnosprawnościami:</b> PFRON i urzędy pracy oferują dofinansowania, asystentów i przystosowanie stanowiska — szczegóły w PUP i na pfron.org.pl.</li>
+      </ul></div>
+    </details>
+  </div>
+</section>
+
+<!-- ============ WSPARCIE ============ -->
+<section id="wsparcie">
+  <h2>Formy wsparcia: państwo, instytucje, dofinansowania</h2>
+  <p class="sub">Programy, o które można się ubiegać — zasady ogólne, szczegóły zawsze w danym urzędzie/instytucji</p>
+  <div class="grid">
+    <div class="card"><b>🏛️ Urzędy pracy (PUP/WUP)</b><ul style="font-size:.85rem;margin:.5rem 0 0 1.1rem">
+      <li>Rejestracja bezrobotnego online przez praca.gov.pl</li>
+      <li>Pośrednictwo i <b>poradnictwo zawodowe</b> (bezpłatne testy predyspozycji, doradca zawodowy)</li>
+      <li><b>Staże</b> u pracodawców i w urzędach</li>
+      <li>Roboty publiczne, prace interwencyjne, subsydiowane miejsca pracy</li>
+      <li>Dofinansowanie rozpoczęcia działalności (dotacja na starcie — zasady i limity określa każdy PUP)</li>
+      <li>Świadczenia: zasiłek dla bezrobotnych spełniających warunki stażu pracy (szczegółowe stawki — w PUP; brak tu jednolitej aktualnej tabeli)</li>
+    </ul></div>
+    <div class="card"><b>📚 Krajowy Fundusz Szkoleniowy (KFS)</b><ul style="font-size:.85rem;margin:.5rem 0 0 1.1rem">
+      <li>Dofinansowanie szkoleń dla pracowników i pracodawców: <b>od 80% do 100%</b> kosztów (mikrofirmy do 9 osób — do 100%)</li>
+      <li>Limit: do 300% przeciętnego wynagrodzenia na osobę</li>
+      <li>Wnioski do PUP zwykle <b>styczeń–luty</b> (rezerwy w ciągu roku)</li>
+      <li>Priorytety: zawody deficytowe, AI/IT, OZE, zdrowie psychiczne, grupy 50+, niepełnosprawni, cudzoziemcy</li>
+    </ul></div>
+    <div class="card"><b>💼 Baza Usług Rozwojowych (BUR)</b><ul style="font-size:.85rem;margin:.5rem 0 0 1.1rem">
+      <li>Portal: uslugirozwojowe.parp.gov.pl (PARP)</li>
+      <li>Szkolenia dla firm, JDG, pracowników i (w części programów) osób poszukujących pracy</li>
+      <li>Dofinansowanie: firmy do 80%, osoby uczące się z własnej inicjatywy nawet do 100%</li>
+      <li>Katalog zweryfikowanych usług + regionalni operatorzy</li>
+    </ul></div>
+    <div class="card"><b>🇪🇺 Programy europejskie</b><ul style="font-size:.85rem;margin:.5rem 0 0 1.1rem">
+      <li><b>EURES</b> — praca i mobilność w UE (ec.europa.eu/eures)</li>
+      <li>Fundusze Europejskie dla Polski Wschodniej / regionalne programy FE — nabory przez wojewódzkie urzędy pracy i instytucje pośredniczące</li>
+      <li>Eurodesk — informacja o mobilności dla młodych (eurodesk.pl)</li>
+      <li>Youth Guarantee (Gwarancje dla Młodych) — aktywizacja osób do 30. r.ż. realizowana przez PUP</li>
+    </ul></div>
+    <div class="card"><b>♿ Dofinansowania PFRON</b><ul style="font-size:.85rem;margin:.5rem 0 0 1.1rem">
+      <li>Refundacja wynagrodzeń pracowników niepełnosprawnych (dofinansowanie do ~70–90% kosztów, zależnie od stopnia niepełnosprawności i szczególnych schorzeń)</li>
+      <li>Dofinansowanie przystosowania stanowiska pracy, asystenta</li>
+      <li>Telefon doradczy i szczegóły: pfron.org.pl, infolinia PFRON</li>
+    </ul></div>
+    <div class="card"><b>🤝 Ekonomia społeczna, fundacje, stowarzyszenia</b><ul style="font-size:.85rem;margin:.5rem 0 0 1.1rem">
+      <li>Kluby integracji społecznej i spółdzielnie socjalne — wsparcie dla osób długotrwale bezrobotnych (realizują je PUP/OPS — zapytaj lokalnie)</li>
+      <li>Fundacje i stowarzyszenia prowadzą kursy, mentoring i warsztaty CV — ich oferta jest bardzo zróżnicowana regionalnie, nie mam zweryfikowanej krajowej listy: <b>sprawdź lokalne OPP w Twoim mieście lub województwie</b></li>
+      <li>Punkt informacyjny Funduszy Europejskich w Twoim województwie — bezpłatne doradztwo o dofinansowaniach</li>
+    </ul></div>
+  </div>
+  <div class="note"><b>Uczciwe zastrzeżenie:</b> kwoty i zasady programów (limity dotacji, stawki zasiłków, terminy naborów) zmieniają się i różnią między urzędami. Podane powyżej wartości pochodzą z opublikowanych źródeł (m.in. PARP, PFRON, praca.gov.pl); przed złożeniem wniosku <b>zawsze zweryfikuj aktualne warunki w swoim PUP</b>.</div>
+</section>
+
+<!-- ============ ZRODLA ============ -->
+<section id="zrodla">
+  <h2>Źródła danych</h2>
+  <p class="sub">Wszystkie kluczowe liczby na tej stronie pochodzą z poniższych publikacji</p>
+  <div class="card" style="font-size:.87rem">
+    <ul style="margin-left:1.2rem">
+      <li><b>GUS</b> — „Bezrobotni zarejestrowani i stopa bezrobocia. Stan w końcu października 2026 r." (stat.gov.pl, 25.11.2026) oraz dział Rynek pracy: przeciętne zatrudnienie i wynagrodzenie (IX 2026), BAEL I kw. 2026, rozkład wynagrodzeń (V 2026), cudzoziemcy wykonujący pracę (III 2026).</li>
+      <li><b>Eurostat</b> — Euro indicators: unemployment (kwiecień, czerwiec, październik 2026; definicja ILO); zestawienie krajów: luty 2026.</li>
+      <li><b>Destatis / Eurostat</b> — bezrobocie w UE, wrzesień 2026 (destatis.de, XI 2026).</li>
+      <li><b>KIG</b> — „Bezrobocie rejestrowane w październiku 2026" + prognoza na XII 2026–II 2027 (kig.pl).</li>
+      <li><b>MRPiPS</b> — komunikaty o sytuacji na rynku pracy (gov.pl/web/family), portal praca.gov.pl.</li>
+      <li><b>Ministerstwo Edukacji Narodowej</b> — „Prognoza zapotrzebowania na pracowników... na krajowym i wojewódzkim rynku pracy 2026" (gov.pl, II 2026).</li>
+      <li><b>PARP</b> — Baza Usług Rozwojowych (uslugirozwojowe.parp.gov.pl); zasady KFS wg publikacji operatorów programów.</li>
+      <li><b>PFRON</b> — zasady refundacji wynagrodzeń (pfron.org.pl).</li>
+      <li><b>Media gospodarcze</b> (Puls Biznesu, Interia, Forsal, GP, Polskie Radio) — płaca minimalna 2027 (4950 zł brutto / 32,30 zł/h, rozporządzenie RM) oraz dane portali pracy o konkurencji w rekrutacji.</li>
+    </ul>
+    <p style="margin-top:.8rem;font-size:.8rem;color:var(--muted)">Obserwacje portali pracy (np. ~157 kandydatów na ofertę biurową, ~9 mies. średniego czasu poszukiwania pracy, rekordowa liczba ofert z AI) mają charakter szacunkowy i pochodzą z prasy/portali, nie z badań GUS — traktuj je jako kontekst, nie statystykę urzędową.</p>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <p><b>Autor:</b> Damian Kita — <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener">linktr.ee/kitadamian</a></p>
+  <p style="margin-top:.5rem;font-size:.78rem">Strona ma charakter informacyjno-edukacyjny. Dane statystyczne za: GUS, Eurostat, MRPiPS, MEN, KIG, PARP, PFRON (XII 2026). Treść poradowa nie stanowi porady prawnej. Miejsca oznaczone jako „brak danych" celowo pozostawiono bez liczb.</p>
+</footer>
+
+<script>
+// ---- Theme ----
+const btn=document.getElementById('themeBtn');
+const saved=localStorage.getItem('theme');
+if(saved)document.documentElement.setAttribute('data-theme',saved);
+btn.textContent=document.documentElement.getAttribute('data-theme')==='dark'?'☀️':'🌙';
+btn.onclick=()=>{const cur=document.documentElement.getAttribute('data-theme')==='dark'?'':'dark';
+document.documentElement.setAttribute('data-theme',cur);localStorage.setItem('theme',cur);
+btn.textContent=cur==='dark'?'☀️':'🌙';drawAll();};
+const isDark=()=>document.documentElement.getAttribute('data-theme')==='dark';
+const gridC=()=>isDark()?'#2d333b':'#e2e8f0', tickC=()=>isDark()?'#8b98a9':'#5b6b82';
+
+// ---- EU data (Eurostat via KSH, Feb 2026) ----
+const EU={'Polska':3.2,'Bułgaria':3.2,'Czechy':3.2,'Rumunia':6.0,'Słowenia':3.8,'Chorwacja':4.3,'Włochy':5.3,'Cypr':4.2,'Malta':3.5,'Węgry':4.6,'Irlandia':4.6,'Litwa':6.6,'Łotwa':6.7,'Portugalia':5.8,'Austria':5.8,'Holandia':4.1,'Niemcy':4.0,'Grecja':8.5,'Hiszpania':9.8,'Francja':7.8,'Dania':7.5,'Słowacja':5.6,'Szwecja':8.5,'Finlandia':10.4,'Estonia':6.1,'Luksemburg':6.9,'Belgia':6.4,'UE-27':5.9,'Strefa euro':6.2};
+let euChart,plChart,wageChart,cmpChart;
+const selA=document.getElementById('selA'),selB=document.getElementById('selB'),selC=document.getElementById('selC');
+Object.keys(EU).forEach(k=>{[selA,selB,selC].forEach(s=>s.add(new Option(k,k)));});
+selA.value='Polska';selB.value='UE-27';selC.value='Niemcy';
+let showAll=false;
+
+function chartDefaults(){Chart.defaults.color=tickC();Chart.defaults.borderColor=gridC();}
+function drawEU(){
+  const c=document.getElementById('euChart');if(euChart)euChart.destroy();
+  let labels,data,colors;
+  if(showAll){labels=Object.keys(EU).sort((a,b)=>EU[a]-EU[b]);data=labels.map(l=>EU[l]);
+    colors=labels.map(l=>l==='Polska'?'#1f6feb':(l.includes('UE')||l.includes('euro')?'#d97706':'#94a3b8'));}
+  else{labels=[selA.value,selB.value,selC.value];data=labels.map(l=>EU[l]);
+    colors=['#1f6feb','#d97706','#0e9f6e'];}
+  euChart=new Chart(c,{type:'bar',data:{labels,datasets:[{data,backgroundColor:colors,borderRadius:6}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.parsed.x.toFixed(1)+' %'}}},
+      scales:{x:{min:0,max:11,ticks:{callback:v=>v+'%'}}}}});
+}
+function drawPL(){
+  const c=document.getElementById('plChart');if(plChart)plChart.destroy();
+  plChart=new Chart(c,{type:'line',data:{labels:['X 2025','II 2026','IX 2026','X 2026'],
+    datasets:[{label:'Stopa bezrobocia rejestrowanego (%)',data:[5.6,6.1,5.8,5.8],
+    borderColor:'#1f6feb',backgroundColor:'rgba(31,111,235,.15)',fill:true,tension:.35,pointRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{y:{min:5,max:6.5,ticks:{callback:v=>v+'%'}}}}});
+}
+function drawWage(){
+  const c=document.getElementById('wageChart');if(wageChart)wageChart.destroy();
+  wageChart=new Chart(c,{type:'bar',data:{labels:['Mediana (V 2026)','Przeciętna w przedsiębiorstwach (IX 2026)'],
+    datasets:[{data:[7550,9266],backgroundColor:['#0e9f6e','#1f6feb'],borderRadius:8}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.parsed.x.toLocaleString('pl-PL')+' zł'}}},
+    scales:{x:{ticks:{callback:v=>v.toLocaleString('pl-PL')+' zł'}}}}});
+}
+// comparison table chart
+const cmpRows=[...document.querySelectorAll('#cmpTable tbody tr')].map(tr=>{
+  const t=[...tr.querySelectorAll('td')].map(td=>td.textContent.trim());
+  return {name:t[0],pl:t[1],ue:t[2],ea:t[3],box:tr.querySelector('input')};});
+function drawCmp(){
+  const c=document.getElementById('cmpChart');if(cmpChart)cmpChart.destroy();
+  const rows=cmpRows.filter(r=>r.box.checked);
+  if(!rows.length){cmpChart=new Chart(c,{type:'bar',data:{labels:['—'],datasets:[{data:[0]}]}});return;}
+  cmpChart=new Chart(c,{type:'bar',data:{labels:rows.map(r=>r.name.length>38?r.name.slice(0,38)+'…':r.name),
+    datasets:[{label:'Polska',data:rows.map(r=>r.pl),backgroundColor:'#1f6feb',borderRadius:5},
+              {label:'UE-27',data:rows.map(r=>r.ue),backgroundColor:'#d97706',borderRadius:5},
+              {label:'Strefa euro',data:rows.map(r=>r.ea),backgroundColor:'#0e9f6e',borderRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:x=>x.dataset.label+': '+x.parsed.y}}},scales:{y:{ticks:{callback:v=>v}}}}});
+}
+cmpRows.forEach(r=>r.box.addEventListener('change',drawCmp));
+[selA,selB,selC].forEach(s=>s.addEventListener('change',()=>{showAll=false;drawEU();}));
+document.getElementById('btnAll').onclick=()=>{showAll=!showAll;drawEU();};
+function drawAll(){chartDefaults();drawEU();drawPL();drawWage();drawCmp();}
+drawAll();
+</script>
+</body>
+</html>
